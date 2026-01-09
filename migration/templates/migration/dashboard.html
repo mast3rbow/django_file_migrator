@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Migration Dashboard - {{ customer.name }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+    <style>
+        body {
+            background-color: #f5f5f5;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+        .stat-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="ui container">
+            <h1 class="ui header inverted" style="margin: 0;">
+                <div class="content">
+                    Migration Dashboard
+                    <div class="sub header">Customer: {{ customer.name }}</div>
+                </div>
+            </h1>
+        </div>
+    </div>
+
+    <div class="ui container" style="margin-top: 2rem; margin-bottom: 2rem;">
+        <!-- Statistics -->
+        <div class="ui four column grid">
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-number">{{ total_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label"><i class="check circle green icon"></i> Completed</div>
+                        <div class="stat-number" style="color: #27ae60;">{{ completed_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label"><i class="times circle red icon"></i> Failed</div>
+                        <div class="stat-number" style="color: #e74c3c;">{{ failed_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label"><i class="hourglass half icon"></i> Pending</div>
+                        <div class="stat-number" style="color: #f39c12;">{{ pending_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ui two column grid" style="margin-top: 1rem;">
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label"><i class="spinner loading icon"></i> Running</div>
+                        <div class="stat-number" style="color: #3498db;">{{ running_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="column">
+                <div class="ui card stat-card">
+                    <div class="content">
+                        <div class="stat-label"><i class="star icon"></i> Verified</div>
+                        <div class="stat-number" style="color: #16a085;">{{ verified_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connections -->
+        <div class="ui segment" style="margin-top: 2rem;">
+            <h3 class="ui dividing header">Connections</h3>
+            
+            <div class="ui grid">
+                <div class="eight wide column">
+                    {% if has_dropbox %}
+                        <div class="ui success message">
+                            <i class="check circle icon"></i>
+                            <span>Dropbox Connected</span>
+                        </div>
+                    {% else %}
+                        <div class="ui error message">
+                            <i class="times circle icon"></i>
+                            <span>Dropbox Not Connected</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="eight wide column">
+                    {% if has_sharepoint %}
+                        <div class="ui success message">
+                            <i class="check circle icon"></i>
+                            <span>SharePoint Connected</span>
+                        </div>
+                    {% else %}
+                        <div class="ui error message">
+                            <i class="times circle icon"></i>
+                            <span>SharePoint Not Connected</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if not has_dropbox %}
+                <div class="ui segment" style="margin-top: 1.5rem;">
+                    <h4 class="ui header">Connect Dropbox</h4>
+                    <form method="post" action="{% url 'migration:connect_dropbox' customer.slug %}" class="ui form">
+                        {% csrf_token %}
+                        <div class="field">
+                            <label>Access Token</label>
+                            <input type="password" name="access_token" placeholder="Dropbox OAuth access token" required>
+                        </div>
+                        <div class="field">
+                            <label>Account Email</label>
+                            <input type="email" name="account_email" placeholder="Email address" required>
+                        </div>
+                        <button type="submit" class="ui primary button">Connect Dropbox</button>
+                    </form>
+                </div>
+            {% endif %}
+            
+            {% if not has_sharepoint %}
+                <div class="ui segment" style="margin-top: 1.5rem;">
+                    <h4 class="ui header">Connect SharePoint</h4>
+                    <p>Set up your SharePoint Online connection with a 3-step validation wizard:</p>
+                    <a href="{% url 'migration:connect_sharepoint_step1' customer.slug %}" class="ui primary button">
+                        <i class="chain icon"></i>
+                        Start SharePoint Connection
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- Old form kept as backup, commented out -->
+            <!-- 
+            {% if not has_sharepoint %}
+                <div class="ui segment" style="margin-top: 1.5rem;">
+                    <h4 class="ui header">Connect SharePoint</h4>
+                    <form method="post" action="{% url 'migration:connect_sharepoint' customer.slug %}" class="ui form">
+                        {% csrf_token %}
+                        <div class="field">
+                            <label>Tenant ID</label>
+                            <input type="text" name="tenant_id" placeholder="Azure AD tenant ID" required>
+                        </div>
+                        <div class="field">
+                            <label>Client ID</label>
+                            <input type="text" name="client_id" placeholder="Application client ID" required>
+                        </div>
+                        <div class="field">
+                            <label>Client Secret</label>
+                            <input type="password" name="client_secret" placeholder="Application client secret" required>
+                        </div>
+                        <button type="submit" class="ui primary button">Connect SharePoint</button>
+                    </form>
+                </div>
+            {% endif %}
+            -->
+        </div>
+
+        <!-- Migration Operations -->
+        {% if has_dropbox and has_sharepoint %}
+            <div class="ui segment" style="margin-top: 2rem; border-left: 4px solid #27ae60;">
+                <h3 class="ui dividing header">
+                    <i class="check circle green icon"></i>
+                    Migration Operations Ready
+                </h3>
+            
+            <form method="post" action="{% url 'migration:start_index' customer.slug %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="ui positive button">
+                    <i class="file icon"></i>
+                    Start Indexing
+                </button>
+            </form>
+            
+            <form method="post" action="{% url 'migration:start_migration' customer.slug %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="ui positive button">
+                    <i class="send icon"></i>
+                    Start Migration
+                </button>
+            </form>
+            
+            {% if failed_tasks > 0 %}
+                <form method="post" action="{% url 'migration:retry_failed' customer.slug %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="ui negative button">
+                        <i class="redo icon"></i>
+                        Retry Failed Tasks
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+        {% else %}
+            <div class="ui warning message" style="margin-top: 2rem;">
+                <div class="header"><i class="info circle icon"></i> Setup Required</div>
+                <p>Both Dropbox and SharePoint must be connected before you can start migration.</p>
+                <div style="margin-top: 1rem;">
+                    {% if not has_dropbox %}
+                        <div><i class="times circle red icon"></i> <strong>Dropbox:</strong> Not connected</div>
+                    {% else %}
+                        <div><i class="check circle green icon"></i> <strong>Dropbox:</strong> Connected</div>
+                    {% endif %}
+                    
+                    {% if not has_sharepoint %}
+                        <div><i class="times circle red icon"></i> <strong>SharePoint:</strong> Not connected</div>
+                    {% else %}
+                        <div><i class="check circle green icon"></i> <strong>SharePoint:</strong> Connected</div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Recent Tasks -->
+        <div class="ui segment" style="margin-top: 2rem; margin-bottom: 2rem;">
+            <h3 class="ui dividing header">Recent Tasks</h3>
+            
+            {% if recent_tasks %}
+                <table class="ui celled table">
+                    <thead>
+                        <tr>
+                            <th>File Path</th>
+                            <th>SharePoint Path</th>
+                            <th>Status</th>
+                            <th>Attempts</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in recent_tasks %}
+                            <tr>
+                                <td>{{ task.file.path }}</td>
+                                <td>{{ task.sharepoint_path }}</td>
+                                <td>
+                                    {% if task.status == 'pending' %}
+                                        <span class="ui yellow label">Pending</span>
+                                    {% elif task.status == 'running' %}
+                                        <span class="ui blue label">
+                                            <i class="spinner loading icon"></i>Running
+                                        </span>
+                                    {% elif task.status == 'completed' %}
+                                        <span class="ui green label">
+                                            <i class="check icon"></i>Completed
+                                        </span>
+                                    {% elif task.status == 'failed' %}
+                                        <span class="ui red label">
+                                            <i class="times icon"></i>Failed
+                                        </span>
+                                    {% elif task.status == 'verified' %}
+                                        <span class="ui teal label">
+                                            <i class="star icon"></i>Verified
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ task.attempts }}</td>
+                                <td>{{ task.updated_at|date:"Y-m-d H:i" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="ui info message">
+                    <p>No migration tasks yet. <a href="{% url 'migration:create_migration_tasks' customer.slug %}">Create tasks</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.js"></script>
+    <script>
+        // Auto-refresh dashboard every 10 seconds
+        setInterval(function() {
+            location.reload();
+        }, 10000);
+    </script>
+</body>
+</html>

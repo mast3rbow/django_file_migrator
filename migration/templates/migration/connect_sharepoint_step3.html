@@ -1,0 +1,108 @@
+{% extends 'migration/base.html' %}
+{% load static %}
+
+{% block title %}Connect SharePoint - Step 3 - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="ui container">
+    <div class="ui segment" style="margin-top: 2rem;">
+        <h2 class="ui header">
+            <i class="connection icon"></i>
+            <div class="content">
+                Connect to SharePoint Online
+                <div class="sub header">{{ customer.name }}</div>
+            </div>
+        </h2>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="ui steps" style="margin-bottom: 2rem;">
+        <div class="completed step">
+            <div class="content">
+                <div class="title">Enter Credentials</div>
+            </div>
+        </div>
+        <div class="completed step">
+            <div class="content">
+                <div class="title">Select Site</div>
+            </div>
+        </div>
+        <div class="active step">
+            <div class="content">
+                <div class="title">Select Library</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="ui {{ message.tags }} message">
+                <i class="close icon"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Drive Selection -->
+    <div class="ui segment">
+        <h3 class="ui header">Select Document Library</h3>
+        
+        {% if drives %}
+            <form method="post" class="ui form">
+                {% csrf_token %}
+
+                <div class="grouped fields">
+                    <label>Available Document Libraries:</label>
+                    {% for drive in drives %}
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="drive_id" value="{{ drive.id }}" required>
+                                <input type="hidden" name="drive_name" value="{{ drive.name }}">
+                                <label>
+                                    <strong>{{ drive.name }}</strong>
+                                    {% if drive.description %}
+                                        <br>
+                                        <small style="color: #666;">{{ drive.description }}</small>
+                                    {% endif %}
+                                </label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="ui error message"></div>
+
+                <div class="ui buttons">
+                    <a href="{% url 'migration:connect_sharepoint_step2' customer_slug=customer.slug %}" class="ui button">Back</a>
+                    <div class="or"></div>
+                    <button type="submit" class="ui primary button">Complete Connection</button>
+                </div>
+            </form>
+
+            <script>
+                $('.ui.radio.checkbox').checkbox();
+                
+                // Update hidden drive_name field when selection changes
+                $('input[name="drive_id"]').on('change', function() {
+                    const label = $(this).closest('.field').find('label strong').text();
+                    $(this).closest('.field').find('input[name="drive_name"]').val(label);
+                });
+            </script>
+        {% else %}
+            <div class="ui warning message">
+                <div class="header">No document libraries found</div>
+                <p>Make sure the selected site has at least one document library and your application has the Files.ReadWrite.All permission.</p>
+            </div>
+
+            <a href="{% url 'migration:connect_sharepoint_step2' customer_slug=customer.slug %}" class="ui button">Back to Site Selection</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    $('.message .close').on('click', function() {
+        $(this).closest('.message').transition('fade');
+    });
+</script>
+{% endblock %}

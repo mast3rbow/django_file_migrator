@@ -1,0 +1,30 @@
+# Django File Migrator Requirements
+# Lightweight setup for SQLite + database worker
+
+# Web Framework
+Django==4.2.8
+
+# Background Tasks (database worker, not Redis)
+django-q2==1.5.3
+
+# File Storage APIs
+dropbox==11.36.2
+
+# SharePoint Authentication
+msal==1.25.0
+
+# HTTP Library
+requests==2.31.0
+
+# Credential Encryption
+cryptography==41.0.7
+
+# Optional: Only needed for PostgreSQL (production upgrade)
+# psycopg2-binary==2.9.9
+
+# Optional: Only needed for Redis/cluster mode (production upgrade)
+# redis==5.0.1
+
+# Development/Production Utilities (optional)
+# python-dotenv==1.0.0  # For .env file support
+# gunicorn==21.2.0      # For production web server

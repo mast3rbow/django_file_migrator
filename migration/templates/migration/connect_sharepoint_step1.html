@@ -1,0 +1,111 @@
+{% extends 'migration/base.html' %}
+{% load static %}
+
+{% block title %}Connect SharePoint - Step 1 - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="ui container">
+    <div class="ui segment" style="margin-top: 2rem;">
+        <h2 class="ui header">
+            <i class="connection icon"></i>
+            <div class="content">
+                Connect to SharePoint Online
+                <div class="sub header">{{ customer.name }}</div>
+            </div>
+        </h2>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="ui steps" style="margin-bottom: 2rem;">
+        <div class="active step">
+            <div class="content">
+                <div class="title">Enter Credentials</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="content">
+                <div class="title">Select Site</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="content">
+                <div class="title">Select Library</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="ui {{ message.tags }} message">
+                <i class="close icon"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Credential Form -->
+    <div class="ui segment">
+        <h3 class="ui header">Azure AD Application Credentials</h3>
+        <p>To connect to SharePoint Online, you need to register an Azure AD application. Here's where to find these values:</p>
+
+        <div class="ui info message">
+            <div class="header">How to get your Azure AD credentials:</div>
+            <ol>
+                <li>Go to <a href="https://portal.azure.com" target="_blank">Azure Portal</a></li>
+                <li>Navigate to Azure Active Directory → App registrations</li>
+                <li>Click "New registration" (or use existing app)</li>
+                <li>Copy the <strong>Directory (tenant) ID</strong> and <strong>Application (client) ID</strong></li>
+                <li>Go to Certificates & secrets → New client secret</li>
+                <li>Copy the secret value</li>
+                <li>Grant API permissions: Microsoft Graph → Application permissions → Sites.Read.All and Files.ReadWrite.All</li>
+                <li>Click "Grant admin consent"</li>
+            </ol>
+        </div>
+
+        <form method="post" class="ui form">
+            {% csrf_token %}
+
+            <div class="field">
+                <label>Directory (Tenant) ID *</label>
+                <input type="text" name="tenant_id" placeholder="e.g., 12345678-1234-1234-1234-123456789012" required>
+                <small>Found in Azure Portal → Azure Active Directory → Properties</small>
+            </div>
+
+            <div class="field">
+                <label>Application (Client) ID *</label>
+                <input type="text" name="client_id" placeholder="e.g., 12345678-1234-1234-1234-123456789012" required>
+                <small>Found in your App registration overview</small>
+            </div>
+
+            <div class="field">
+                <label>Client Secret *</label>
+                <input type="password" name="client_secret" placeholder="Client secret value" required>
+                <small>Found in Certificates & secrets (never share this)</small>
+            </div>
+
+            <div class="ui error message"></div>
+
+            <div class="ui buttons">
+                <a href="{% url 'migration:dashboard' customer_slug=customer.slug %}" class="ui button">Cancel</a>
+                <div class="or"></div>
+                <button type="submit" class="ui primary button">Validate & Continue</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $('.ui.form').form({
+        fields: {
+            tenant_id: 'empty',
+            client_id: 'empty',
+            client_secret: 'empty',
+        }
+    });
+
+    $('.message .close').on('click', function() {
+        $(this).closest('.message').transition('fade');
+    });
+</script>
+{% endblock %}

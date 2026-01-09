@@ -1,0 +1,106 @@
+{% extends 'migration/base.html' %}
+{% load static %}
+
+{% block title %}Connect SharePoint - Step 2 - {{ customer.name }}{% endblock %}
+
+{% block content %}
+<div class="ui container">
+    <div class="ui segment" style="margin-top: 2rem;">
+        <h2 class="ui header">
+            <i class="connection icon"></i>
+            <div class="content">
+                Connect to SharePoint Online
+                <div class="sub header">{{ customer.name }}</div>
+            </div>
+        </h2>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="ui steps" style="margin-bottom: 2rem;">
+        <div class="completed step">
+            <div class="content">
+                <div class="title">Enter Credentials</div>
+            </div>
+        </div>
+        <div class="active step">
+            <div class="content">
+                <div class="title">Select Site</div>
+            </div>
+        </div>
+        <div class="step">
+            <div class="content">
+                <div class="title">Select Library</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="ui {{ message.tags }} message">
+                <i class="close icon"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Site Selection -->
+    <div class="ui segment">
+        <h3 class="ui header">Select SharePoint Site</h3>
+        
+        {% if sites %}
+            <form method="post" class="ui form">
+                {% csrf_token %}
+
+                <div class="grouped fields">
+                    <label>Available SharePoint Sites:</label>
+                    {% for site in sites %}
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="site_id" value="{{ site.id }}" data-url="{{ site.webUrl }}" required>
+                                <label>
+                                    <strong>{{ site.displayName }}</strong>
+                                    <br>
+                                    <small style="color: #666;">{{ site.webUrl }}</small>
+                                </label>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Hidden field for site URL -->
+                <input type="hidden" id="site_url" name="site_url" value="">
+
+                <div class="ui error message"></div>
+
+                <div class="ui buttons">
+                    <a href="{% url 'migration:connect_sharepoint_step1' customer_slug=customer.slug %}" class="ui button">Back</a>
+                    <div class="or"></div>
+                    <button type="submit" class="ui primary button">Continue</button>
+                </div>
+            </form>
+
+            <script>
+                $('.ui.radio.checkbox').checkbox();
+                
+                $('input[name="site_id"]').on('change', function() {
+                    $('#site_url').val($(this).data('url'));
+                });
+            </script>
+        {% else %}
+            <div class="ui warning message">
+                <div class="header">No SharePoint sites found</div>
+                <p>Make sure your Azure AD application has been granted the Sites.Read.All permission and admin consent has been granted.</p>
+            </div>
+
+            <a href="{% url 'migration:connect_sharepoint_step1' customer_slug=customer.slug %}" class="ui button">Back to Credentials</a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    $('.message .close').on('click', function() {
+        $(this).closest('.message').transition('fade');
+    });
+</script>
+{% endblock %}
