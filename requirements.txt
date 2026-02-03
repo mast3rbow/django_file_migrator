@@ -1,4 +1,4 @@
-Django==4.2.8
+Django==4.2.28
 django-q2==1.5.3
 dropbox==11.36.2
 msal==1.25.0
