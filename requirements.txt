@@ -3,6 +3,6 @@ django-q2==1.5.3
 dropbox==11.36.2
 msal==1.25.0
 requests==2.31.0
-cryptography==41.0.7
+cryptography==46.0.5
 psycopg2-binary==2.9.9
 redis==5.0.1

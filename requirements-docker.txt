@@ -17,7 +17,7 @@ msal==1.25.0
 requests==2.31.0
 
 # Credential Encryption
-cryptography==41.0.7
+cryptography==46.0.5
 
 # Optional: Only needed for PostgreSQL (production upgrade)
 # psycopg2-binary==2.9.9
