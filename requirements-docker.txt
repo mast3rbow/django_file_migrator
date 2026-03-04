@@ -2,7 +2,7 @@
 # Lightweight setup for SQLite + database worker
 
 # Web Framework
-Django==4.2.8
+Django==4.2.29
 
 # Background Tasks (database worker, not Redis)
 django-q2==1.5.3
